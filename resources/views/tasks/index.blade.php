@@ -15,6 +15,12 @@
     </x-alert>
     @endif
 
+    @if(session('error'))
+    <x-alert type="danger">
+        {{ session('error') }}
+    </x-alert>
+    @endif
+
     <div class="card">
 
         <div class="table-wrapper">
@@ -24,6 +30,9 @@
                 <thead>
                     <tr>
                         <th>Task</th>
+                        @can('view-all-tasks')
+                            <th>Owner</th>
+                        @endcan
                         <th>Status</th>
                         <th>Due Date</th>
                         <th>Actions</th>
@@ -38,6 +47,10 @@
                         <td>
                             <strong>{{ $task->title }}</strong>
                         </td>
+
+                        @can('view-all-tasks')
+                            <td>{{ $task->user?->name ?? 'Unassigned' }}</td>
+                        @endcan
 
                         <td>
                             <span class="badge badge-{{ $task->status }}">
@@ -57,23 +70,25 @@
                                     View
                                 </a>
 
-                                <a href="{{ route('tasks.edit', $task) }}"
-                                    class="btn btn-secondary">
-                                    Edit
-                                </a>
+                                @can('manage-task', $task)
+                                    <a href="{{ route('tasks.edit', $task) }}"
+                                        class="btn btn-secondary">
+                                        Edit
+                                    </a>
 
-                                <form action="{{ route('tasks.destroy', $task) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Delete this task?')">
+                                    <form action="{{ route('tasks.destroy', $task) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Delete this task?')">
 
-                                    @csrf
-                                    @method('DELETE')
+                                        @csrf
+                                        @method('DELETE')
 
-                                    <button class="btn btn-danger">
-                                        Delete
-                                    </button>
+                                        <button class="btn btn-danger">
+                                            Delete
+                                        </button>
 
-                                </form>
+                                    </form>
+                                @endcan
 
                             </div>
                         </td>
@@ -82,7 +97,7 @@
                     @empty
 
                     <tr>
-                        <td colspan="4">
+                        <td colspan="5">
                             <div class="empty-state">
                                 <h3>No tasks found</h3>
                                 <p>Create your first task to get started.</p>
